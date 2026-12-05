@@ -270,6 +270,15 @@ select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns=
   .buy-form .f2{grid-template-columns:1fr}
   .nav-buy{display:none}
 }
+/* phone: 语言按钮只留国旗，避免导航横向溢出 */
+@media(max-width:600px){
+  .nav-in{gap:8px;flex-wrap:nowrap}
+  .brand>span:last-child{display:none}
+  .lang button{font-size:0;padding:8px 9px;gap:0}
+  .lang button .flag svg{width:19px;height:13px}
+  .nav-right{gap:6px}
+  .nav-right>.btn{padding:8px 11px;font-size:12px}
+}
 
 /* cta */
 .cta-wrap{padding:0 0 72px}
