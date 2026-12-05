@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Douane Clair — Calculez le vrai prix livré</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14231D;
+  --ink-soft:#4A5C52;
+  --ink-faint:#7C8B82;
+  --paper:#FAF8F3;
+  --paper-2:#F1EEE5;
+  --card:#FFFFFF;
+  --copper:#B25B34;
+  --copper-soft:#D98861;
+  --copper-wash:#F6E7DE;
+  --line:#E3DED2;
+  --good:#3F7D5A;
+  --good-wash:#E7F0E9;
+  --warn:#A9472A;
+  --shadow-1:0 1px 2px rgba(20,35,29,.05),0 4px 14px rgba(20,35,29,.05);
+  --shadow-2:0 2px 6px rgba(20,35,29,.06),0 18px 44px rgba(20,35,29,.10);
+  --r-card:16px;
+  --r-btn:10px;
+  --r-chip:7px;
+  --font:'Plus Jakarta Sans','PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:inherit;text-decoration:none}
+
+/* nav */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(250,248,243,.86);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;
+  background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font-size:15px;font-weight:800;
+}
+.brand-mark b{color:var(--copper-soft)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.lang{
+  display:flex;border:1px solid var(--line);border-radius:var(--r-btn);
+  overflow:hidden;background:var(--card);
+}
+.lang button{
+  border:0;background:transparent;font-family:var(--font);
+  font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;color:var(--ink-faint);
+}
+.lang button.on{background:var(--ink);color:var(--paper)}
+.btn{
+  font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;
+  border:0;border-radius:var(--r-btn);padding:11px 18px;transition:.2s;
+}
+.btn-primary{background:var(--copper);color:#fff;box-shadow:0 4px 14px rgba(178,91,52,.28)}
+.btn-primary:hover{background:#9E4E2C;transform:translateY(-1px)}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover{background:#203A31;transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink-soft)}
+
+/* hero */
+.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero:before{
+  content:"";position:absolute;top:-120px;right:-80px;width:520px;height:520px;
+  background:radial-gradient(circle,var(--copper-wash) 0%,rgba(246,231,222,0) 68%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--copper);background:var(--copper-wash);
+  padding:6px 12px;border-radius:100px;margin-bottom:20px;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--copper)}
+h1{
+  font-size:clamp(34px,4.6vw,56px);line-height:1.1;letter-spacing:-.035em;
+  font-weight:800;margin:0 0 18px;text-wrap:pretty;
+}
+h1 em{font-style:normal;color:var(--copper)}
+.lede{font-size:17px;color:var(--ink-soft);max-width:520px;margin:0 0 28px;text-wrap:pretty}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-note{font-size:12px;color:var(--ink-faint);margin-top:14px}
+
+/* receipt visual */
+.receipt{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+  box-shadow:var(--shadow-2);padding:22px;transform:rotate(1.2deg);
+}
+.receipt-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.receipt-top span{font-size:11px;color:var(--ink-faint);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.receipt-top b{font-size:12px;color:var(--good);background:var(--good-wash);padding:3px 9px;border-radius:100px}
+.bar{display:flex;height:38px;border-radius:8px;overflow:hidden;margin:18px 0 8px;background:var(--paper-2)}
+.bar i{display:block;height:100%}
+.bar-product{background:var(--ink)}
+.bar-duty{background:var(--copper)}
+.bar-fee{background:var(--copper-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--ink-soft);margin-bottom:18px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.receipt-rows{border-top:1px dashed var(--line);padding-top:10px}
+.rrow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--ink-soft)}
+.rrow b{font-weight:700;color:var(--ink)}
+.rrow.total{font-size:16px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.rrow.total b{font-size:22px;color:var(--copper)}
+
+/* stats strip */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper-2)}
+.strip-in{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.stat{padding:24px 20px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .big{font-size:28px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.stat .big em{font-style:normal;color:var(--copper)}
+.stat .lbl{font-size:12px;color:var(--ink-soft);margin-top:4px;text-wrap:pretty}
+
+/* section */
+section{padding:72px 0}
+.sec-head{max-width:640px;margin-bottom:32px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--copper);margin-bottom:10px}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.15;letter-spacing:-.03em;margin:0 0 12px;font-weight:800;text-wrap:pretty}
+.sec-sub{font-size:15px;color:var(--ink-soft);margin:0;text-wrap:pretty}
+
+/* calculator */
+.calc{
+  display:grid;grid-template-columns:.9fr 1.1fr;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-card);box-shadow:var(--shadow-1);overflow:hidden;
+}
+.calc-inputs{padding:28px;background:var(--paper-2);border-right:1px solid var(--line)}
+.calc-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:20px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:7px}
+.field .hint{font-weight:400;color:var(--ink-faint)}
+.input-wrap{position:relative}
+.input-wrap .cur{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--ink-faint);font-weight:600}
+input[type=number],select{
+  width:100%;font-family:var(--font);font-size:15px;font-weight:600;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-btn);
+  padding:11px 13px;outline:none;transition:.2s;
+}
+input[type=number]:focus,select:focus{border-color:var(--copper);box-shadow:0 0 0 3px var(--copper-wash)}
+.input-wrap input[type=number]{padding-left:30px}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%234A5C52' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-btn);padding:4px}
+.seg button{
+  flex:1;font-family:var(--font);font-size:12px;font-weight:700;padding:9px 6px;
+  border:0;background:transparent;color:var(--ink-soft);border-radius:7px;cursor:pointer;transition:.2s;
+}
+.seg button.on{background:var(--ink);color:var(--paper);box-shadow:var(--shadow-1)}
+.assume{margin-top:20px;font-size:11px;color:var(--ink-faint);line-height:1.6;border-top:1px dashed var(--line);padding-top:14px}
+.assume b{color:var(--ink-soft)}
+
+.calc-output{padding:28px;display:flex;flex-direction:column}
+.out-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.out-head .t{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.out-head .badge{font-size:11px;font-weight:700;color:var(--warn);background:#F8EBE6;padding:4px 10px;border-radius:100px}
+.landed{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--ink)}
+.landed em{font-style:normal;font-size:22px;color:var(--ink-faint)}
+.landed-sub{font-size:12px;color:var(--ink-faint);margin-top:6px;margin-bottom:22px}
+.breakdown{border-top:1px solid var(--line)}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brow span{color:var(--ink-soft);display:flex;align-items:center;gap:9px}
+.brow span i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.brow b{font-weight:700}
+.brow.hi b{color:var(--copper)}
+.taxload{margin-top:20px;background:var(--paper-2);border-radius:12px;padding:16px}
+.taxload-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:9px}
+.taxload-top b{color:var(--warn);font-size:15px}
+.meter{height:9px;border-radius:100px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--copper-soft),var(--copper));border-radius:100px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* decision */
+.decision{background:var(--ink);color:var(--paper);border-radius:var(--r-card);padding:34px;box-shadow:var(--shadow-2)}
+.decision .kicker{color:var(--copper-soft)}
+.decision h2{color:var(--paper)}
+.decision .sec-sub{color:#AEBDB4}
+.dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.dcard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:22px}
+.dcard.win{background:rgba(63,125,90,.16);border-color:rgba(120,190,150,.4)}
+.dcard .ttl{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.dcard .ttl b{font-size:15px}
+.dcard .ttl span{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:100px;background:rgba(255,255,255,.1);color:#C9D6CE}
+.dcard.win .ttl span{background:rgba(120,190,150,.3);color:#DFF0E5}
+.dcard .cost{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.dcard .cost em{font-style:normal;font-size:16px;color:#AEBDB4}
+.dcard .costlbl{font-size:11px;color:#AEBDB4;margin-bottom:14px}
+.dcard .mini{font-size:12px;color:#C9D6CE;display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(255,255,255,.1)}
+.verdict{margin-top:18px;background:rgba(255,255,255,.06);border-radius:12px;padding:16px 18px;font-size:14px;color:#DFE8E2;display:flex;gap:12px;align-items:flex-start}
+.verdict .ic{flex:none;width:24px;height:24px;border-radius:7px;background:var(--copper);display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.verdict b{color:#fff}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tl-item{position:relative;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-1)}
+.tl-item:after{content:"";position:absolute;top:30px;right:-10px;width:20px;height:1px;background:var(--line);z-index:-1}
+.tl-item:last-child:after{display:none}
+.tl-date{font-size:12px;font-weight:800;color:var(--copper);margin-bottom:10px}
+.tl-item h3{font-size:15px;margin:0 0 8px;font-weight:800}
+.tl-item p{font-size:13px;color:var(--ink-soft);margin:0;text-wrap:pretty}
+
+/* buy / achat */
+.buy-wrap{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.buy{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+  box-shadow:var(--shadow-2);overflow:hidden;margin:56px 0;
+}
+.buy-intro{padding:36px;background:var(--ink);color:var(--paper)}
+.buy-intro .kicker{color:var(--copper-soft)}
+.buy-intro h2{color:var(--paper);font-size:clamp(24px,3vw,34px)}
+.buy-intro .sec-sub{color:#B9C7BE}
+.steps{margin:22px 0 24px;display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:13px;align-items:flex-start}
+.step span{
+  flex:none;width:26px;height:26px;border-radius:8px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--copper-soft);
+}
+.step b{display:block;font-size:13px;font-weight:700;color:#F2F6F3}
+.step small{display:block;font-size:11px;color:#A8B8AE;margin-top:2px;line-height:1.5}
+.buy-mail{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px 18px}
+.buy-mail .lbl{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#A8B8AE;margin-bottom:5px}
+.buy-mail a{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--copper-soft);word-break:break-all}
+.buy-mail a:hover{text-decoration:underline}
+.buy-mail .fine{display:block;font-size:11px;color:#A8B8AE;margin-top:8px;line-height:1.5}
+.buy-form{padding:36px;display:flex;flex-direction:column}
+.buy-form .form-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:20px}
+.buy-form .f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.buy-form .field input,.buy-form .field textarea{
+  width:100%;font-family:var(--font);font-size:14px;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-btn);
+  padding:11px 13px;outline:none;transition:.2s;
+}
+.buy-form .field input:focus,.buy-form .field textarea:focus{border-color:var(--copper);box-shadow:0 0 0 3px var(--copper-wash)}
+.buy-form textarea{resize:vertical;min-height:76px;line-height:1.5}
+.buy-form .submit{
+  margin-top:20px;width:100%;font-family:var(--font);font-size:14px;font-weight:800;
+  background:var(--copper);color:#fff;border:0;border-radius:var(--r-btn);
+  padding:13px 18px;cursor:pointer;transition:.2s;
+}
+.buy-form .submit:hover{background:#9E4E2C;transform:translateY(-1px)}
+.buy-status{margin-top:12px;font-size:12px;color:var(--good);font-weight:700;min-height:18px}
+
+@media(max-width:860px){
+  .buy{grid-template-columns:1fr;margin:40px 0}
+  .buy-form .f2{grid-template-columns:1fr}
+  .nav-buy{display:none}
+}
+
+/* cta */
+.cta-wrap{padding:0 0 72px}
+.cta{
+  background:var(--copper-wash);border:1px solid #EBD2C4;border-radius:var(--r-card);
+  padding:44px;text-align:center;
+}
+.cta h2{margin-bottom:10px}
+.cta .sec-sub{margin:0 auto 24px;max-width:520px}
+.cta-form{display:flex;gap:10px;max-width:440px;margin:0 auto;flex-wrap:wrap}
+.cta-form input[type=email]{flex:1;min-width:200px;font-family:var(--font);font-size:14px;padding:12px 14px;border:1px solid #E0C6B7;border-radius:var(--r-btn);outline:none;background:#fff}
+.cta-form input[type=email]:focus{border-color:var(--copper);box-shadow:0 0 0 3px rgba(178,91,52,.12)}
+.cta-fine{font-size:11px;color:var(--ink-faint);margin-top:14px}
+
+footer{border-top:1px solid var(--line);padding:26px 0;font-size:12px;color:var(--ink-faint)}
+.foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .calc{grid-template-columns:1fr}
+  .calc-inputs{border-right:0;border-bottom:1px solid var(--line)}
+  .strip-in{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid var(--line)}
+  .stat:last-child{border-bottom:0}
+  .dec-grid{grid-template-columns:1fr}
+  .tl{grid-template-columns:1fr}
+  .tl-item:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <div class="brand"><span class="brand-mark">D<b>·</b></span><span data-fr="Douane Clair" data-zh="Douane Clair 清关透明">Douane Clair</span></div>
+    <div class="nav-right">
+      <div class="lang">
+        <button id="btn-fr" class="on" onclick="setLang('fr')">FR</button>
+        <button id="btn-zh" onclick="setLang('zh')">中文</button>
+      </div>
+      <a href="#achat" class="btn btn-ghost nav-buy" data-fr="Achat en Chine" data-zh="中国代购">Achat en Chine</a>
+      <a href="#calculate" class="btn btn-ink" data-fr="Calculer" data-zh="开始计算">Calculer</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span><span data-fr="Nouvelles règles EU 2026" data-zh="欧盟 2026 新规">Nouvelles règles EU 2026</span></span>
+      <h1 data-fr-h1="Votre prix livré n'est jamais celui que vous voyez." data-zh-h1="你的到手价，从来都不是你看到的价格。">Votre prix livré n'est jamais celui que vous voyez.</h1>
+      <p class="lede" data-fr="Depuis juillet 2026, chaque colis hors UE paie 3 € de droit + 2 € de frais, par catégorie de produit. Un article à 1 € peut coûter 6 € à l'arrivée. Calculez le vrai coût avant de commander — ou d'expédier."
+         data-zh="2026 年 7 月起，每个欧盟境外包裹按商品类别加收 €3 关税 + €2 处理费。一件 €1 的商品，到手可能要 €6。下单或发货前，先算清真实成本。">Depuis juillet 2026, chaque colis hors UE paie 3 € de droit + 2 € de frais, par catégorie de produit. Un article à 1 € peut coûter 6 € à l'arrivée. Calculez le vrai coût avant de commander — ou d'expédier.</p>
+      <div class="hero-cta">
+        <a href="#calculate" class="btn btn-primary" data-fr="Calculez mon prix →" data-zh="计算我的到手价 →">Calculez mon prix →</a>
+        <a href="#decision" class="btn btn-ghost" data-fr="Voir la comparaison" data-zh="看发货方案对比">Voir la comparaison</a>
+      </div>
+      <div class="hero-note" data-fr="Gratuit · Sans inscription · Données basées sur la réglementation 2026" data-zh="免费 · 无需注册 · 基于 2026 年现行法规">Gratuit · Sans inscription · Données basées sur la réglementation 2026</div>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-top">
+        <span data-fr="Exemple réel · coque téléphone" data-zh="真实案例 · 手机壳">Exemple réel · coque téléphone</span>
+        <b data-fr="Commande passée" data-zh="已下单">Commande passée</b>
+      </div>
+      <div class="bar">
+        <i class="bar-product" style="width:16.7%"></i>
+        <i class="bar-duty" style="width:50%"></i>
+        <i class="bar-fee" style="width:33.3%"></i>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--ink)"></i><span data-fr="Produit 1 €" data-zh="商品 €1">Produit 1 €</span></span>
+        <span><i style="background:var(--copper)"></i><span data-fr="Droit 3 €" data-zh="关税 €3">Droit 3 €</span></span>
+        <span><i style="background:var(--copper-soft)"></i><span data-fr="Frais 2 €" data-zh="处理费 €2">Frais 2 €</span></span>
+      </div>
+      <div class="receipt-rows">
+        <div class="rrow"><span data-fr="Prix affiché" data-zh="页面标价">Prix affiché</span><b class="num">1,00 €</b></div>
+        <div class="rrow"><span data-fr="Droit de douane (1 catégorie)" data-zh="关税（1 个类别）">Droit de douane (1 catégorie)</span><b class="num">+ 3,00 €</b></div>
+        <div class="rrow"><span data-fr="Frais de traitement" data-zh="联盟处理费">Frais de traitement</span><b class="num">+ 2,00 €</b></div>
+        <div class="rrow total"><span data-fr="Prix livré (avant TVA)" data-zh="到手价（未含 VAT）">Prix livré (avant TVA)</span><b class="num">6,00 €</b></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <div class="stat"><div class="big num">3 <em>€</em></div><div class="lbl" data-fr="Droit fixe par catégorie, depuis le 1er juillet 2026" data-zh="每个类别固定关税，2026 年 7 月 1 日起">Droit fixe par catégorie, depuis le 1er juillet 2026</div></div>
+    <div class="stat"><div class="big num">2 <em>€</em></div><div class="lbl" data-fr="Frais de traitement ajoutés le 1er novembre 2026" data-zh="2026 年 11 月 1 日起加征处理费">Frais de traitement ajoutés le 1er novembre 2026</div></div>
+    <div class="stat"><div class="big num">38<em>%</em></div><div class="lbl" data-fr="Baisse des ventes Temu en France le mois suivant la taxe" data-zh="征税后次月 Temu 法国销售额跌幅">Baisse des ventes Temu en France le mois suivant la taxe</div></div>
+  </div>
+</div>
+
+<section id="calculate">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker" data-fr="Calculateur" data-zh="计算器">Calculateur</div>
+      <h2 data-fr="Combien coûte vraiment votre commande ?" data-zh="你的订单到底要花多少钱？">Combien coûte vraiment votre commande ?</h2>
+      <p class="sec-sub" data-fr="Renseignez votre panier. On calcule les droits, les frais et la TVA selon les règles en vigueur en 2026."
+         data-zh="填入你的购物车信息，我们按 2026 年现行规则计算关税、处理费和增值税。">Renseignez votre panier. On calcule les droits, les frais et la TVA selon les règles en vigueur en 2026.</p>
+    </div>
+
+    <div class="calc">
+      <div class="calc-inputs">
+        <div class="calc-title" data-fr="Votre colis" data-zh="你的包裹">Votre colis</div>
+
+        <div class="field">
+          <label data-fr="Valeur des marchandises" data-zh="商品货值">Valeur des marchandises</label>
+          <div class="input-wrap"><span class="cur">€</span><input type="number" id="f-value" value="25" min="0" step="1"></div>
+        </div>
+
+        <div class="field">
+          <label data-fr="Frais de port" data-zh="运费">Frais de port</label>
+          <div class="input-wrap"><span class="cur">€</span><input type="number" id="f-ship" value="6" min="0" step="1"></div>
+        </div>
+
+        <div class="field">
+          <label><span data-fr="Nombre de catégories de produits" data-zh="商品类别数">Nombre de catégories de produits</span> <span class="hint" data-fr="(5 t-shirts = 1 · t-shirt + montre = 2)" data-zh="（5 件 T 恤 = 1 · T 恤 + 手表 = 2）">(5 t-shirts = 1 · t-shirt + montre = 2)</span></label>
+          <select id="f-cat">
+            <option value="1" data-fr="1 catégorie" data-zh="1 个类别">1 catégorie</option>
+            <option value="2" data-fr="2 catégories" data-zh="2 个类别">2 catégories</option>
+            <option value="3" data-fr="3 catégories" data-zh="3 个类别">3 catégories</option>
+            <option value="4" data-fr="4 catégories" data-zh="4 个类别">4 catégories</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label data-fr="Pays de destination" data-zh="目的国">Pays de destination</label>
+          <select id="f-country">
+            <option value="FR" data-fr="France — TVA 20 %" data-zh="法国 — VAT 20%">France — TVA 20 %</option>
+            <option value="BE" data-fr="Belgique — TVA 21 %" data-zh="比利时 — VAT 21%">Belgique — TVA 21 %</option>
+            <option value="DE" data-fr="Allemagne — TVA 19 %" data-zh="德国 — VAT 19%">Allemagne — TVA 19 %</option>
+            <option value="ES" data-fr="Espagne — TVA 21 %" data-zh="西班牙 — VAT 21%">Espagne — TVA 21 %</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label data-fr="Mode d'expédition" data-zh="发货方式">Mode d'expédition</label>
+          <div class="seg" id="f-mode">
+            <button class="on" data-mode="direct" data-fr="Direct Chine" data-zh="中国直邮">Direct Chine</button>
+            <button data-mode="warehouse" data-fr="Entrepôt UE" data-zh="欧盟海外仓">Entrepôt UE</button>
+          </div>
+        </div>
+
+        <div class="assume" data-fr-assume="" data-zh-assume="">
+          <b data-fr="Hypothèses du modèle" data-zh="模型假设">Hypothèses du modèle</b><br>
+          <span data-fr="Droit 3 €/catégorie (règle temporaire jusqu'en 2028) · frais 2 €/catégorie · TVA sur CIF + droits · entrepôt UE : 0,50 €/catégorie de frais répartis. Estimation pédagogique, non un devis douanier."
+                data-zh="关税 €3/类别（临时规则至 2028 年）· 处理费 €2/类别 · VAT 按 CIF+关税计 · 海外仓：€0.50/类别分摊成本。教学估算，非正式报关报价。">Droit 3 €/catégorie (règle temporaire jusqu'en 2028) · frais 2 €/catégorie · TVA sur CIF + droits · entrepôt UE : 0,50 €/catégorie de frais répartis. Estimation pédagogique, non un devis douanier.</span>
+        </div>
+      </div>
+
+      <div class="calc-output">
+        <div class="out-head">
+          <div class="t" data-fr="Prix livré estimé" data-zh="预计到手价">Prix livré estimé</div>
+          <div class="badge" data-fr="Tout compris" data-zh="含所有税费">Tout compris</div>
+        </div>
+        <div class="landed num"><span id="o-total">36,40</span> <em>€</em></div>
+        <div class="landed-sub" data-fr="Montant final à payer, TVA incluse" data-zh="最终应付金额，含增值税">Montant final à payer, TVA incluse</div>
+
+        <div class="breakdown">
+          <div class="brow"><span><i style="background:var(--ink)"></i><span data-fr="Marchandises + port" data-zh="商品 + 运费">Marchandises + port</span></span><b class="num" id="o-base">31,00 €</b></div>
+          <div class="brow"><span><i style="background:var(--copper)"></i><span data-fr="Droits de douane" data-zh="关税">Droits de douane</span></span><b class="num" id="o-duty">3,00 €</b></div>
+          <div class="brow"><span><i style="background:var(--copper-soft)"></i><span data-fr="Frais de traitement" data-zh="处理费">Frais de traitement</span></span><b class="num" id="o-fee">2,00 €</b></div>
+          <div class="brow hi"><span><i style="background:var(--good)"></i><span data-fr="TVA" data-zh="增值税 VAT">TVA</span></span><b class="num" id="o-vat">7,20 €</b></div>
+        </div>
+
+        <div class="taxload">
+          <div class="taxload-top"><span data-fr="Part des taxes dans le prix final" data-zh="税费占最终价格比例">Part des taxes dans le prix final</span><b class="num" id="o-load">17 %</b></div>
+          <div class="meter"><i id="o-meter"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="decision" style="padding-top:0">
+  <div class="wrap">
+    <div class="decision">
+      <div class="kicker" data-fr="Aide à la décision" data-zh="决策辅助">Aide à la décision</div>
+      <h2 data-fr="Direct ou entrepôt : quel est le bon choix ?" data-zh="直邮还是海外仓：哪个更划算？">Direct ou entrepôt : quel est le bon choix ?</h2>
+      <p class="sec-sub" data-fr="On compare uniquement les taxes ajoutées, à panier identique. L'entrepôt UE évite la taxe par colis — mais immobilise du capital et réduit la flexibilité."
+         data-zh="在相同购物车下，仅比较新增税费。海外仓免除了小包税——但会占用资金、降低灵活性。">On compare uniquement les taxes ajoutées, à panier identique. L'entrepôt UE évite la taxe par colis — mais immobilise du capital et réduit la flexibilité.</p>
+
+      <div class="dec-grid">
+        <div class="dcard" id="dc-direct">
+          <div class="ttl"><b data-fr="Direct depuis la Chine" data-zh="中国直邮">Direct depuis la Chine</b><span data-fr="Zéro stock · flexible" data-zh="零库存 · 灵活">Zéro stock · flexible</span></div>
+          <div class="cost num"><em>+ </em><span id="d-cost">6,00</span> <em>€</em></div>
+          <div class="costlbl" data-fr="coût fiscal (droit + frais + TVA)" data-zh="税费成本（关税+处理费+VAT）">coût fiscal (droit + frais + TVA)</div>
+          <div class="mini"><span data-fr="Droit + frais par catégorie" data-zh="每类别关税+处理费">Droit + frais par catégorie</span><b class="num" id="d-break">5,00 €</b></div>
+          <div class="mini"><span data-fr="Délai" data-zh="时效">Délai</span><span data-fr="1–3 semaines" data-zh="1–3 周">1–3 semaines</span></div>
+          <div class="mini"><span data-fr="Capital immobilisé" data-zh="资金占用">Capital immobilisé</span><span data-fr="Faible" data-zh="低">Faible</span></div>
+        </div>
+
+        <div class="dcard win" id="dc-wh">
+          <div class="ttl"><b data-fr="Entrepôt dans l'UE" data-zh="欧盟海外仓">Entrepôt dans l'UE</b><span data-fr="Le moins taxé" data-zh="税费更低">Le moins taxé</span></div>
+          <div class="cost num"><em>+ </em><span id="w-cost">0,60</span> <em>€</em></div>
+          <div class="costlbl" data-fr="frais répartis + TVA (pas de taxe colis)" data-zh="分摊费 + VAT（无小包税）">frais répartis + TVA (pas de taxe colis)</div>
+          <div class="mini"><span data-fr="Frais répartis / catégorie" data-zh="每类别分摊成本">Frais répartis / catégorie</span><b class="num" id="w-break">0,50 €</b></div>
+          <div class="mini"><span data-fr="Délai" data-zh="时效">Délai</span><span data-fr="3–5 jours" data-zh="3–5 天">3–5 jours</span></div>
+          <div class="mini"><span data-fr="Capital immobilisé" data-zh="资金占用">Capital immobilisé</span><span data-fr="Élevé" data-zh="高">Élevé</span></div>
+        </div>
+      </div>
+
+      <div class="verdict">
+        <span class="ic">→</span>
+        <div id="verdict-text" data-fr="Avec une valeur de <b>25 €</b>, le <b>direct depuis la Chine</b> reste plus avantageux : la taxe fixe de 5 € par catégorie pèse moins que l'immobilisation de capital d'un entrepôt. Le seuil de rentabilité se situe autour de <b>540 € de valeur par catégorie</b>."
+             data-zh="货值 <b>€25</b> 时，<b>中国直邮</b>仍然更划算：每类别 €5 的固定税费，低于海外仓的资金占用成本。盈亏平衡点约在<b>每类别货值 €540</b>。">Avec une valeur de <b>25 €</b>, le <b>direct depuis la Chine</b> reste plus avantageux : la taxe fixe de 5 € par catégorie pèse moins que l'immobilisation de capital d'un entrepôt. Le seuil de rentabilité se situe autour de <b>540 € de valeur par catégorie</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker" data-fr="Pourquoi maintenant" data-zh="为什么是现在">Pourquoi maintenant</div>
+      <h2 data-fr="La réglementation a changé trois fois en 2026." data-zh="2026 年，规则一年变了三次。">La réglementation a changé trois fois en 2026.</h2>
+      <p class="sec-sub" data-fr="Les acheteurs comme vous ne comprennent pas ces frais. Les vendeurs ne savent plus comment les intégrer dans leur prix. C'est précisément le problème qu'on résout."
+         data-zh="像你这样的买家看不懂这些费用，卖家也不知道该怎么计入定价。这正是我们要解决的问题。">Les acheteurs comme vous ne comprennent pas ces frais. Les vendeurs ne savent plus comment les intégrer dans leur prix. C'est précisément le problème qu'on résout.</p>
+    </div>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-date">01 · 2026.03</div>
+        <h3 data-fr="Taxe française de 2 €" data-zh="法国 €2 小包税">Taxe française de 2 €</h3>
+        <p data-fr="La France applique 2 € par catégorie sur les colis de moins de 150 €. 70 % des 700 produits testés par la DGCCRF étaient non conformes."
+           data-zh="法国对 €150 以下包裹按类别征收 €2。DGCCRF 抽检的 700 款商品中，70% 不合规。">La France applique 2 € par catégorie sur les colis de moins de 150 €. 70 % des 700 produits testés par la DGCCRF étaient non conformes.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">02 · 2026.07</div>
+        <h3 data-fr="Fin de l'exemption EU" data-zh="欧盟免税终结">Fin de l'exemption EU</h3>
+        <p data-fr="L'UE supprime l'exemption des 150 € et instaure 3 € de droit temporaire par catégorie. Le plafond de 150 € n'existe plus."
+           data-zh="欧盟取消 €150 免税门槛，按类别征收 €3 临时关税。€150 的免税额从此消失。">L'UE supprime l'exemption des 150 € et instaure 3 € de droit temporaire par catégorie. Le plafond de 150 € n'existe plus.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">03 · 2026.11</div>
+        <h3 data-fr="+ 2 € de frais de traitement" data-zh="再加 €2 处理费">+ 2 € de frais de traitement</h3>
+        <p data-fr="Une handling fee de 2 € s'ajoute à chaque vente à distance, sans seuil de valeur, et y compris la TVA."
+           data-zh="每笔远程销售再加 €2 处理费，无金额门槛，且需计入 VAT。">Une handling fee de 2 € s'ajoute à chaque vente à distance, sans seuil de valeur, et y compris la TVA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="achat" class="buy-wrap">
+  <div class="wrap">
+    <div class="buy">
+      <div class="buy-intro">
+        <div class="kicker" data-fr="Service d'achat en Chine" data-zh="中国代购服务">Service d'achat en Chine</div>
+        <h2 data-fr="Un produit chinois vous plaît ? Je l'achète pour vous." data-zh="看中了中国商品？我帮你买。">Un produit chinois vous plaît ? Je l'achète pour vous.</h2>
+        <p class="sec-sub" data-fr="Taobao, 1688, JD, Weidian… Vous avez trouvé l'article, mais pas de compte chinois, pas de paiement local, et aucun vendeur ne livre en France. Envoyez-moi le lien : je m'occupe du reste."
+           data-zh="淘宝、1688、京东、微店……你找到了商品，却没有中国账号、没有本地支付方式，商家也不发货到法国。把链接发给我，剩下的交给我。">Taobao, 1688, JD, Weidian… Vous avez trouvé l'article, mais pas de compte chinois, pas de paiement local, et aucun vendeur ne livre en France. Envoyez-moi le lien : je m'occupe du reste.</p>
+
+        <div class="steps">
+          <div class="step"><span>1</span><div><b data-fr="Vous envoyez le lien par e-mail" data-zh="你用邮件发来商品链接">Vous envoyez le lien par e-mail</b><small data-fr="Avec la quantité, la couleur, la taille — tout ce qui compte" data-zh="附上数量、颜色、尺码等所有关键信息">Avec la quantité, la couleur, la taille — tout ce qui compte</small></div></div>
+          <div class="step"><span>2</span><div><b data-fr="Je vous réponds avec un devis clair" data-zh="我回复一份清晰的报价">Je vous réponds avec un devis clair</b><small data-fr="Produit + port + taxes estimées, en euros, avant toute commande" data-zh="商品 + 运费 + 预估税费，全部以欧元计，下单前确认">Produit + port + taxes estimées, en euros, avant toute commande</small></div></div>
+          <div class="step"><span>3</span><div><b data-fr="Je commande et expédie en France" data-zh="我采购并发货到法国">Je commande et expédie en France</b><small data-fr="Suivi de colis et reçu de douane fournis" data-zh="提供物流单号和清关凭证">Suivi de colis et reçu de douane fournis</small></div></div>
+        </div>
+
+        <div class="buy-mail">
+          <span class="lbl" data-fr="Pas de formulaire ? Écrivez-moi directement" data-zh="不想填表？直接发邮件给我">Pas de formulaire ? Écrivez-moi directement</span>
+          <a href="mailto:romainy@qq.com">romainy@qq.com</a>
+          <span class="fine" data-fr="Je réponds manuellement, sous 24–48 h. Je ne suis pas en ligne en permanence — merci de votre patience."
+                data-zh="我人工回复，通常 24–48 小时内。我无法全程在线，请耐心等待，谢谢。">Je réponds manuellement, sous 24–48 h. Je ne suis pas en ligne en permanence — merci de votre patience.</span>
+        </div>
+      </div>
+
+      <form class="buy-form" id="buy-form" onsubmit="submitBuyRequest(event)" method="POST">
+        <div class="form-title" data-fr="Votre demande" data-zh="提交你的需求">Votre demande</div>
+
+        <input type="hidden" name="_subject" id="buy-subject" value="[Demande d'achat] Nouvelle demande">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+
+        <div class="f2">
+          <div class="field">
+            <label data-fr="Votre prénom" data-zh="你的称呼">Votre prénom</label>
+            <input type="text" name="name" id="buy-name" data-fr-ph="Camille" data-zh-ph="张三" placeholder="Camille" required>
+          </div>
+          <div class="field">
+            <label data-fr="Votre e-mail" data-zh="你的邮箱">Votre e-mail</label>
+            <input type="email" name="email" id="buy-email" data-fr-ph="camille@exemple.fr" data-zh-ph="you@example.com" placeholder="camille@exemple.fr" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-fr="Lien(s) du ou des produits (Taobao, 1688, JD…)" data-zh="商品链接，可贴多个（淘宝、1688、京东……）">Lien(s) du ou des produits (Taobao, 1688, JD…)</label>
+          <input type="url" name="lien_produit" id="buy-link" data-fr-ph="https://item.taobao.com/… (un lien par article si possible)" data-zh-ph="https://item.taobao.com/…（多件请分开发链接）" placeholder="https://item.taobao.com/… (un lien par article si possible)" required>
+        </div>
+
+        <div class="f2">
+          <div class="field">
+            <label data-fr="Quantité" data-zh="数量">Quantité</label>
+            <input type="text" name="quantite" id="buy-qty" data-fr-ph="1" data-zh-ph="1" placeholder="1">
+          </div>
+          <div class="field">
+            <label data-fr="Budget approximatif (€)" data-zh="预算约（€）">Budget approximatif (€)</label>
+            <input type="text" name="budget" id="buy-budget" data-fr-ph="50 €" data-zh-ph="50 €" placeholder="50 €">
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-fr="Précisions (vêtement : taille, couleur… ; maison : dimensions, matière…)" data-zh="备注（衣服：尺码、颜色……；家居：尺寸、材质……）">Précisions (vêtement : taille, couleur… ; maison : dimensions, matière…)</label>
+          <textarea name="precisions" id="buy-note" data-fr-ph="1. Veste en jean, taille M, bleu. 2. Petit vide-poche en céramique, diamètre 10 cm. Merci !" data-zh-ph="1. 牛仔外套，M 码，蓝色。2. 陶瓷小收纳碟，直径 10 cm。谢谢！" placeholder="1. Veste en jean, taille M, bleu. 2. Petit vide-poche en céramique, diamètre 10 cm. Merci !"></textarea>
+        </div>
+
+        <button type="submit" class="submit" data-fr="Envoyer ma demande →" data-zh="提交我的需求 →">Envoyer ma demande →</button>
+        <div class="buy-status" id="buy-status"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="cta-wrap">
+  <div class="wrap">
+    <div class="cta">
+      <h2 data-fr="Soyez le premier à utiliser Douane Clair." data-zh="抢先使用 Douane Clair。">Soyez le premier à utiliser Douane Clair.</h2>
+      <p class="sec-sub" data-fr="On ouvre bientôt la version complète : Historique de prix, alertes sur les colis, et tableau de bord pour les vendeurs. Laissez votre e-mail."
+         data-zh="完整版即将开放：价格记录、包裹提醒、卖家专用面板。留下邮箱即可。">On ouvre bientôt la version complète : historique de prix, alertes sur les colis, et tableau de bord pour les vendeurs. Laissez votre e-mail.</p>
+      <form class="cta-form" onsubmit="event.preventDefault();this.innerHTML='<div style=&quot;width:100%;padding:14px;color:var(--good);font-weight:700&quot; data-fr=&quot;Merci ! On vous écrira bientôt.&quot; data-zh=&quot;谢谢！我们会尽快联系你。&quot;>Merci ! On vous écrira bientôt.</div>';applyLang();">
+        <input type="email" placeholder="votre@email.fr" data-fr-ph="votre@email.fr" data-zh-ph="你的@邮箱.com" required>
+        <button type="submit" class="btn btn-primary" data-fr="Rejoindre la liste" data-zh="加入等待名单">Rejoindre la liste</button>
+      </form>
+      <div class="cta-fine" data-fr="Pas de spam. Données hébergées dans l'UE, conformes au RGPD." data-zh="不发垃圾邮件。数据存储于欧盟境内，符合 GDPR。">Pas de spam. Données hébergées dans l'UE, conformes au RGPD.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© 2026 Douane Clair</span>
+    <span data-fr="Calculateur pédagogique — estimation, pas un devis douanier officiel." data-zh="教学计算器 — 估算用途，非正式报关报价。">Calculateur pédagogique — estimation, pas un devis douanier officiel.</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- i18n ---------- */
+var LANG='fr';
+var DICT={
+  'Douane Clair':{fr:'Douane Clair',zh:'Douane Clair 清关透明'},
+  'Calculer':{fr:'Calculer',zh:'开始计算'},
+  'Nouvelles règles EU 2026':{fr:'Nouvelles règles EU 2026',zh:'欧盟 2026 新规'},
+  "Votre prix livré n'est jamais celui que vous voyez.":{fr:"Votre prix livré n'est jamais celui que vous voyez.",zh:'你的到手价，从来都不是你看到的价格。'},
+  "Depuis juillet 2026, chaque colis hors UE paie 3 € de droit + 2 € de frais, par catégorie de produit. Un article à 1 € peut coûter 6 € à l'arrivée. Calculez le vrai coût avant de commander — ou d'expédier.":{fr:"Depuis juillet 2026, chaque colis hors UE paie 3 € de droit + 2 € de frais, par catégorie de produit. Un article à 1 € peut coûter 6 € à l'arrivée. Calculez le vrai coût avant de commander — ou d'expédier.",zh:'2026 年 7 月起，每个欧盟境外包裹按商品类别加收 €3 关税 + €2 处理费。一件 €1 的商品，到手可能要 €6。下单或发货前，先算清真实成本。'},
+  'Calculator mon prix →':{fr:'Calculez mon prix →',zh:'计算我的到手价 →'},
+  'Voir la comparaison':{fr:'Voir la comparaison',zh:'看发货方案对比'},
+  'Gratuit · Sans inscription · Données basées sur la réglementation 2026':{fr:'Gratuit · Sans inscription · Données basées sur la réglementation 2026',zh:'免费 · 无需注册 · 基于 2026 年现行法规'},
+  'Exemple réel · coque téléphone':{fr:'Exemple réel · coque téléphone',zh:'真实案例 · 手机壳'},
+  'Commande passée':{fr:'Commande passée',zh:'已下单'},
+  'Produit 1 €':{fr:'Produit 1 €',zh:'商品 €1'},
+  'Droit 3 €':{fr:'Droit 3 €',zh:'关税 €3'},
+  'Frais 2 €':{fr:'Frais 2 €',zh:'处理费 €2'},
+  'Prix affiché':{fr:'Prix affiché',zh:'页面标价'},
+  'Droit de douane (1 catégorie)':{fr:'Droit de douane (1 catégorie)',zh:'关税（1 个类别）'},
+  'Frais de traitement':{fr:'Frais de traitement',zh:'联盟处理费'},
+  'Prix livré (avant TVA)':{fr:'Prix livré (avant TVA)',zh:'到手价（未含 VAT）'},
+  'Droit fixe par catégorie, depuis le 1er juillet 2026':{fr:'Droit fixe par catégorie, depuis le 1er juillet 2026',zh:'每个类别固定关税，2026 年 7 月 1 日起'},
+  'Frais de traitement ajoutés le 1er novembre 2026':{fr:'Frais de traitement ajoutés le 1er novembre 2026',zh:'2026 年 11 月 1 日起加征处理费'},
+  "Baisse des ventes Temu en France le mois suivant la taxe":{fr:"Baisse des ventes Temu en France le mois suivant la taxe",zh:'征税后次月 Temu 法国销售额跌幅'},
+  'Calculateur':{fr:'Calculateur',zh:'计算器'},
+  'Combien coûte vraiment votre commande ?':{fr:'Combien coûte vraiment votre commande ?',zh:'你的订单到底要花多少钱？'},
+  'Renseignez votre panier. On calcule les droits, les frais et la TVA selon les règles en vigueur en 2026.':{fr:'Renseignez votre panier. On calcule les droits, les frais et la TVA selon les règles en vigueur en 2026.',zh:'填入你的购物车信息，我们按 2026 年现行规则计算关税、处理费和增值税。'},
+  'Votre colis':{fr:'Votre colis',zh:'你的包裹'},
+  'Valeur des marchandises':{fr:'Valeur des marchandises',zh:'商品货值'},
+  'Frais de port':{fr:'Frais de port',zh:'运费'},
+  'Nombre de catégories de produits':{fr:'Nombre de catégories de produits',zh:'商品类别数'},
+  '(5 t-shirts = 1 · t-shirt + montre = 2)':{fr:'(5 t-shirts = 1 · t-shirt + montre = 2)',zh:'（5 件 T 恤 = 1 · T 恤 + 手表 = 2）'},
+  '1 catégorie':{fr:'1 catégorie',zh:'1 个类别'},
+  '2 catégories':{fr:'2 catégories',zh:'2 个类别'},
+  '3 catégories':{fr:'3 catégories',zh:'3 个类别'},
+  '4 catégories':{fr:'4 catégories',zh:'4 个类别'},
+  'Pays de destination':{fr:'Pays de destination',zh:'目的国'},
+  'France — TVA 20 %':{fr:'France — TVA 20 %',zh:'法国 — VAT 20%'},
+  'Belgique — TVA 21 %':{fr:'Belgique — TVA 21 %',zh:'比利时 — VAT 21%'},
+  'Allemagne — TVA 19 %':{fr:'Allemagne — TVA 19 %',zh:'德国 — VAT 19%'},
+  'Espagne — TVA 21 %':{fr:'Espagne — TVA 21 %',zh:'西班牙 — VAT 21%'},
+  "Mode d'expédition":{fr:"Mode d'expédition",zh:'发货方式'},
+  'Direct Chine':{fr:'Direct Chine',zh:'中国直邮'},
+  'Entrepôt UE':{fr:'Entrepôt UE',zh:'欧盟海外仓'},
+  'Hypothèses du modèle':{fr:'Hypothèses du modèle',zh:'模型假设'},
+  "Droit 3 €/catégorie (règle temporaire jusqu'en 2028) · frais 2 €/catégorie · TVA sur CIF + droits · entrepôt UE : 0,50 €/catégorie de frais répartis. Estimation pédagogique, non un devis douanier.":{fr:"Droit 3 €/catégorie (règle temporaire jusqu'en 2028) · frais 2 €/catégorie · TVA sur CIF + droits · entrepôt UE : 0,50 €/catégorie de frais répartis. Estimation pédagogique, non un devis douanier.",zh:'关税 €3/类别（临时规则至 2028 年）· 处理费 €2/类别 · VAT 按 CIF+关税计 · 海外仓：€0.50/类别分摊成本。教学估算，非正式报关报价。'},
+  'Prix livré estimé':{fr:'Prix livré estimé',zh:'预计到手价'},
+  'Tout compris':{fr:'Tout compris',zh:'含所有税费'},
+  'Montant final à payer, TVA incluse':{fr:'Montant final à payer, TVA incluse',zh:'最终应付金额，含增值税'},
+  'Marchandises + port':{fr:'Marchandises + port',zh:'商品 + 运费'},
+  'Droits de douane':{fr:'Droits de douane',zh:'关税'},
+  'TVA':{fr:'TVA',zh:'增值税 VAT'},
+  'Part des taxes dans le prix final':{fr:'Part des taxes dans le prix final',zh:'税费占最终价格比例'},
+  'Aide à la décision':{fr:'Aide à la décision',zh:'决策辅助'},
+  'Direct ou entrepôt : quel est le bon choix ?':{fr:'Direct ou entrepôt : quel est le bon choix ?',zh:'直邮还是海外仓：哪个更划算？'},
+  "On compare les coûts de taxe uniquement, à panier identique. Le seuil de rentabilité dépend de la valeur de votre panier.":{fr:"On compare les coûts de taxe uniquement, à panier identique. Le seuil de rentabilité dépend de la valeur de votre panier.",zh:'在相同购物车下，仅比较税费成本。盈亏平衡点取决于你的货值高低。'},
+  'Direct depuis la Chine':{fr:'Direct depuis la Chine',zh:'中国直邮'},
+  'Faible valeur':{fr:'Faible valeur',zh:'低货值'},
+  'coût fiscal ajouté':{fr:'coût fiscal ajouté',zh:'额外税费成本'},
+  'Droit + frais par catégorie':{fr:'Droit + frais par catégorie',zh:'每类别关税+处理费'},
+  'Délai':{fr:'Délai',zh:'时效'},
+  '1–3 semaines':{fr:'1–3 semaines',zh:'1–3 周'},
+  'Capital immobilisé':{fr:'Capital immobilisé',zh:'资金占用'},
+  'Faible':{fr:'Faible',zh:'低'},
+  "Entrepôt dans l'UE":{fr:"Entrepôt dans l'UE",zh:'欧盟海外仓'},
+  'Forte valeur':{fr:'Forte valeur',zh:'高货值'},
+  'coût fiscal + capital estimé':{fr:'coût fiscal + capital estimé',zh:'税费 + 资金占用估算'},
+  'Frais répartis / catégorie':{fr:'Frais répartis / catégorie',zh:'每类别分摊成本'},
+  '3–5 jours':{fr:'3–5 jours',zh:'3–5 天'},
+  'Élevé':{fr:'Élevé',zh:'高'},
+  'Pourquoi maintenant':{fr:'Pourquoi maintenant',zh:'为什么是现在'},
+  'La réglementation a changé trois fois en 2026.':{fr:'La réglementation a changé trois fois en 2026.',zh:'2026 年，规则一年变了三次。'},
+  "Les acheteurs comme vous ne comprennent pas ces frais. Les vendeurs ne savent plus comment les intégrer dans leur prix. C'est précisément le problème qu'on résout.":{fr:"Les acheteurs comme vous ne comprennent pas ces frais. Les vendeurs ne savent plus comment les intégrer dans leur prix. C'est précisément le problème qu'on résout.",zh:'像你这样的买家看不懂这些费用，卖家也不知道该怎么计入定价。这正是我们要解决的问题。'},
+  'Taxe française de 2 €':{fr:'Taxe française de 2 €',zh:'法国 €2 小包税'},
+  'La France applique 2 € par catégorie sur les colis de moins de 150 €. 70 % des 700 produits testés par la DGCCRF étaient non conformes.':{fr:'La France applique 2 € par catégorie sur les colis de moins de 150 €. 70 % des 700 produits testés par la DGCCRF étaient non conformes.',zh:'法国对 €150 以下包裹按类别征收 €2。DGCCRF 抽检的 700 款商品中，70% 不合规。'},
+  "Fin de l'exemption EU":{fr:"Fin de l'exemption EU",zh:'欧盟免税终结'},
+  "L'UE supprime l'exemption des 150 € et instaure 3 € de droit temporaire par catégorie. Le plafond de 150 € n'existe plus.":{fr:"L'UE supprime l'exemption des 150 € et instaure 3 € de droit temporaire par catégorie. Le plafond de 150 € n'existe plus.",zh:'欧盟取消 €150 免税门槛，按类别征收 €3 临时关税。€150 的免税额从此消失。'},
+  '+ 2 € de frais de traitement':{fr:'+ 2 € de frais de traitement',zh:'再加 €2 处理费'},
+  "Une handling fee de 2 € s'ajoute à chaque vente à distance, sans seuil de valeur, et y compris la TVA.":{fr:"Une handling fee de 2 € s'ajoute à chaque vente à distance, sans seuil de valeur, et y compris la TVA.",zh:'每笔远程销售再加 €2 处理费，无金额门槛，且需计入 VAT。'},
+  'Soyez le premier à utiliser Douane Clair.':{fr:'Soyez le premier à utiliser Douane Clair.',zh:'抢先使用 Douane Clair。'},
+  "On ouvre bientôt la version complète : historique de prix, alertes sur les colis, et tableau de bord pour les vendeurs. Laissez votre e-mail.":{fr:"On ouvre bientôt la version complète : historique de prix, alertes sur les colis, et tableau de bord pour les vendeurs. Laissez votre e-mail.",zh:'完整版即将开放：价格记录、包裹提醒、卖家专用面板。留下邮箱即可。'},
+  'Rejoindre la liste':{fr:'Rejoindre la liste',zh:'加入等待名单'},
+  'Merci ! On vous écrira bientôt.':{fr:'Merci ! On vous écrira bientôt.',zh:'谢谢！我们会尽快联系你。'},
+  "Pas de spam. Données hébergées dans l'UE, conformes au RGPD.":{fr:"Pas de spam. Données hébergées dans l'UE, conformes au RGPD.",zh:'不发垃圾邮件。数据存储于欧盟境内，符合 GDPR。'},
+  "Calculateur pédagogique — estimation, pas un devis douanier officiel.":{fr:"Calculateur pédagogique — estimation, pas un devis douanier officiel.",zh:'教学计算器 — 估算用途，非正式报关报价。'}
+};
+
+function applyLang(){
+  var L=LANG;
+  // plain text nodes with data-fr / data-zh
+  document.querySelectorAll('[data-fr]').forEach(function(el){
+    var t=el.getAttribute('data-'+L);
+    if(t!==null){ if(el.tagName==='INPUT'){el.placeholder=t;} else {el.textContent=t;} }
+  });
+  // dedicated h1 attribute
+  document.querySelectorAll('[data-fr-h1]').forEach(function(el){
+    el.textContent=el.getAttribute('data-'+L+'-h1');
+  });
+  // verdict with inline <b>
+  var v=document.getElementById('verdict-text');
+  if(v){ v.innerHTML=v.getAttribute('data-'+L+'-html')||v.getAttribute('data-'+L)||v.innerHTML; }
+  // input placeholders
+  document.querySelectorAll('[data-fr-ph]').forEach(function(el){el.placeholder=el.getAttribute('data-'+L+'-ph');});
+  document.getElementById('btn-fr').classList.toggle('on',L==='fr');
+  document.getElementById('btn-zh').classList.toggle('on',L==='zh');
+  document.documentElement.lang=(L==='zh'?'zh-CN':'fr');
+  calc();
+}
+function setLang(l){LANG=l;applyLang();}
+
+/* verdict templates */
+document.getElementById('verdict-text').setAttribute('data-fr-html',
+  'Sur le plan fiscal pur, l\'<b>entrepôt UE</b> ajoute <b>__WH__ €</b> de taxes contre <b>__DIRECT__ €</b> en direct : la taxe fixe de 5 €/catégorie est contournée. Mais le direct reste le bon choix pour <b>tester une nouveauté, un produit long tail ou éviter d\'immobiliser du stock</b>. Le gain ne se traduit qu\'à partir d\'un certain volume — Comparez avec vos résultats réels avant de trancher.');
+document.getElementById('verdict-text').setAttribute('data-zh-html',
+  '纯税费角度，<b>欧盟海外仓</b>仅增加 <b>€__WH__</b> 税费，而直邮为 <b>€__DIRECT__</b>：因为绕开了每类别 €5 的固定税。但直邮仍是<b>测款、长尾商品、不想压库存</b>时的正确选择。税费优势要到一定销量才兑现——请结合你的真实数据决策。');
+
+/* ---------- calculator ---------- */
+var VAT={FR:.20,BE:.21,DE:.19,ES:.21};
+var DUTY=3, FEE=2, WH_ALLOC=.5, CAP_COST=.01; // 8%/an sur ~45j ≈ 1%
+
+function money(n){return n.toFixed(2).replace('.',',');}
+
+function calc(){
+  var value=parseFloat(document.getElementById('f-value').value)||0;
+  var ship=parseFloat(document.getElementById('f-ship').value)||0;
+  var cats=parseInt(document.getElementById('f-cat').value)||1;
+  var country=document.getElementById('f-country').value;
+  var mode=document.querySelector('#f-mode button.on').getAttribute('data-mode');
+  var vatRate=VAT[country];
+
+  var duty=mode==='direct'?cats*DUTY:0;
+  var fee=mode==='direct'?cats*FEE:WH_ALLOC*cats;
+  var base=value+ship;
+  var taxable=base+duty+fee;
+  var vatAmt=taxable*vatRate;
+  var total=taxable+vatAmt;
+  var load=total>0?(duty+fee+vatAmt)/total*100:0;
+
+  document.getElementById('o-total').textContent=money(total);
+  document.getElementById('o-base').textContent=money(base)+' €';
+  document.getElementById('o-duty').textContent=money(duty)+' €';
+  document.getElementById('o-fee').textContent=money(fee)+' €';
+  document.getElementById('o-vat').textContent=money(vatAmt)+' €';
+  document.getElementById('o-load').textContent=Math.round(load)+' %';
+  document.getElementById('o-meter').style.width=Math.min(load,100)+'%';
+
+  // decision comparison — tax cost added on top of the goods (pure fiscal view)
+  var directCost=cats*(DUTY+FEE)*(1+vatRate);          // per-package duty+fee, plus VAT
+  var whCost=cats*WH_ALLOC*(1+vatRate);                // allocated fee, plus VAT, no package tax
+  document.getElementById('d-cost').textContent=money(directCost);
+  document.getElementById('w-cost').textContent=money(whCost);
+  document.getElementById('d-break').textContent=money(cats*(DUTY+FEE))+' €';
+  document.getElementById('w-break').textContent=money(cats*WH_ALLOC)+' €';
+  document.getElementById('dc-wh').classList.add('win');
+  document.getElementById('dc-direct').classList.remove('win');
+
+  var v=document.getElementById('verdict-text');
+  var tpl=v.getAttribute('data-'+(LANG==='fr'?'fr':'zh')+'-html');
+  v.innerHTML=tpl.replace('__DIRECT__',money(directCost)).replace('__WH__',money(whCost));
+}
+
+/* ---------- buy request → mailto ---------- */
+/* ============================================================
+   FORM BACKEND CONFIG
+   ① 去 https://formspree.io 注册（免费），New Form → 收件邮箱填 romainy@qq.com
+   ② 复制形如 https://formspree.io/f/abcd1234 的 endpoint
+   ③ 粘贴到下面 FORMSPREE_ENDPOINT 里，替换掉 YOUR_FORM_ID
+   留着 YOUR_FORM_ID 不填时：自动降级为 mailto（邮件客户端方式）
+   ============================================================ */
+var FORMSPREE_ENDPOINT='https://formspree.io/f/YOUR_FORM_ID';
+
+function submitBuyRequest(e){
+  e.preventDefault();
+  var form=document.getElementById('buy-form');
+  var st=document.getElementById('buy-status');
+  var v=function(id){return document.getElementById(id).value.trim();};
+  var name=v('buy-name'),email=v('buy-email'),link=v('buy-link');
+  var qty=v('buy-qty')||'1',budget=v('buy-budget')||'—',note=v('buy-note')||'—';
+  var subject=LANG==='fr'?'[Demande d’achat] '+name:'[代购需求] '+name;
+  document.getElementById('buy-subject').value=subject;
+
+  var configured=FORMSPREE_ENDPOINT.indexOf('YOUR_FORM_ID')===-1;
+
+  if(configured){
+    // 页面内提交：访客不跳页，Formspree 直接发信到 romainy@qq.com
+    var btn=form.querySelector('.submit');
+    btn.disabled=true;
+    st.style.color='var(--ink-faint)';
+    st.textContent=LANG==='fr'?'Envoi en cours…':'正在提交…';
+    fetch(FORMSPREE_ENDPOINT,{
+      method:'POST',
+      body:new FormData(form),
+      headers:{Accept:'application/json'}
+    }).then(function(res){
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      form.reset();
+      st.style.color='var(--good)';
+      st.textContent=LANG==='fr'
+        ? '✓ Merci ! Votre demande a été envoyée. Je vous réponds sous 24–48 h.'
+        : '✓ 提交成功！我会尽快回复你（通常 24–48 小时内）。';
+    }).catch(function(){
+      st.style.color='var(--warn)';
+      st.textContent=LANG==='fr'
+        ? 'Envoi impossible. Écrivez directement à romainy@qq.com.'
+        : '提交失败，请直接发邮件到 romainy@qq.com。';
+    }).then(function(){btn.disabled=false;});
+  }else{
+    // 降级：未配置 Formspree 时用邮件客户端
+    var body;
+    if(LANG==='fr'){
+      body='Bonjour,\n\nJe souhaite acheter un produit en Chine via votre service.\n\n'
+        +'Prénom : '+name+'\nE-mail : '+email+'\nLien du produit : '+link+'\n'
+        +'Quantité : '+qty+'\nBudget approximatif : '+budget+'\nPrécisions : '+note+'\n\n'
+        +'Merci de me répondre avec un devis en euros, et de confirmer la disponibilité des articles ainsi que le délai de livraison en France.\n\nCordialement,\n'+name;
+    }else{
+      body='你好，\n\n我想通过你的代购服务从中国购买商品。\n\n'
+        +'称呼：'+name+'\n邮箱：'+email+'\n商品链接：'+link+'\n'
+        +'数量：'+qty+'\n预算：'+budget+'\n备注：'+note+'\n\n'
+        +'请回复欧元报价，并确认商品是否有货、以及发货到法国大概需要多久，谢谢。\n\n'+name;
+    }
+    window.location.href='mailto:romainy@qq.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    st.style.color='var(--ink-faint)';
+    st.textContent=LANG==='fr'
+      ? 'Votre messagerie va s’ouvrir avec le message prêt à envoyer.'
+      : '邮件客户端将打开并填好内容。';
+  }
+}
+
+['f-value','f-ship','f-cat','f-country'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',calc);
+});
+document.querySelectorAll('#f-mode button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#f-mode button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');calc();
+  });
+});
+
+applyLang();
+</script>
+</body>
+</html>
